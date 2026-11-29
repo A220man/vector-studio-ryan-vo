@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.9.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.8.1 — hook-validation-engine (work-in-progress checkpoint)
+
+### Added
+- Hook event ordering and conflict detection in `app/core/hook_validation.py`:
+  - declaration-order check against the canonical event order
+  - `on_success`/`on_error` terminal-outcome conflict
+  - duplicate top-level event key detection
+- `TestHookOrderingConflicts` covering ordering, conflicts, duplicates and the valid case
+
+### Fixed
+- `auth_client` fixture now calls `init_db()`, so hook validation tests no longer fail with `no such table: users`
+- Tests that expected invalid schemas to be stored now assert create-time rejection (422)
+
+### Known issues
+- Validation errors are strings only; no error codes/severity. See STATUS.md.
 ## 1.8.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.

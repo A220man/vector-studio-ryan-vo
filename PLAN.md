@@ -52,13 +52,17 @@ Tests: `backend/tests/test_auth_configs.py::TestConfigCRUD::test_create_config`,
 
 ### hook-validation-engine — Hook schema validation engine
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Validate Agent Plugins schema compliance
 - Detect CRLF/line ending issues
 - Check hook event ordering and conflicts
 - Report validation errors with actionable messages
+
+Implementation: `backend/app/core/hook_validation.py - validate_hook_schema, _check_ordering_and_conflicts, _duplicate_top_level_keys`, `backend/app/api/configs.py - POST /configs/{config_id}/validate`
+
+Tests: `backend/tests/test_auth_configs.py::TestHookValidation`, `backend/tests/test_auth_configs.py::TestHookOrderingConflicts`
 
 ### session-analyzer — Session transcript analysis workflow
 
