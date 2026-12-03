@@ -52,7 +52,7 @@ Tests: `backend/tests/test_auth_configs.py::TestConfigCRUD::test_create_config`,
 
 ### hook-validation-engine — Hook schema validation engine
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Validate Agent Plugins schema compliance
