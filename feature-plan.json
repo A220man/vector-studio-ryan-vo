@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "auth-oidc",
+  "current_feature": "session-analyzer",
   "features": [
     {
       "id": "project-skeleton",
@@ -107,15 +107,19 @@
     {
       "id": "session-analyzer",
       "title": "Session transcript analysis workflow",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "Parse transcript files",
         "Extract hook execution patterns",
         "Identify skipped/failed hooks",
         "Generate session quality report"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/core/transcript_parser.py - parse_transcript, HookEvent, extract_hook_execution_patterns, detect_skipped_hooks"
+      ],
+      "tests": [
+        "backend/tests/test_transcript_parser.py - TestHookEvent, TestParseTranscript, TestExtractHookExecutionPatterns, TestDetectSkippedHooks"
+      ]
     }
   ]
 }
