@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-auth-oidc
+session-analyzer
 
 ## Roadmap
 
@@ -66,11 +66,15 @@ Tests: `backend/tests/test_auth_configs.py::TestHookValidation`, `backend/tests/
 
 ### session-analyzer — Session transcript analysis workflow
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Parse transcript files
 - Extract hook execution patterns
 - Identify skipped/failed hooks
 - Generate session quality report
+
+Implementation: `backend/app/core/transcript_parser.py - parse_transcript, HookEvent, extract_hook_execution_patterns, detect_skipped_hooks`
+
+Tests: `backend/tests/test_transcript_parser.py - TestHookEvent, TestParseTranscript, TestExtractHookExecutionPatterns, TestDetectSkippedHooks`
 
