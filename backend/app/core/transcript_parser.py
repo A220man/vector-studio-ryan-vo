@@ -334,3 +334,77 @@ def detect_skipped_hooks(
         "skipped": sorted(skipped),
         "coverage_pct": round(coverage, 2),
     }
+
+
+
+def generate_session_quality_report(
+    raw_text: str,
+    expected_hooks: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Generate a comprehensive session quality report from raw transcript text.
+    
+    This function orchestrates the full analysis pipeline:
+    1. Parse the transcript file
+    2. Extract hook execution patterns
+    3. Detect skipped/failed hooks
+    4. Synthesize a quality assessment
+    
+    Args:
+        raw_text: Raw transcript text content
+        expected_hooks: Optional list of hook names that should have been executed
+    
+    Returns:
+        Dict containing comprehensive session quality metrics including:
+        - parse_status: whether parsing succeeded
+        - total_events: number of events parsed
+        - unique_hooks: set of hook names involved
+        - success_rate: proportion of successful hook executions
+        - error_rate: proportion of hook executions with errors
+        - skipped_hooks: hooks that were expected but not executed
+        - coverage_percentage: percentage of expected hooks that were executed
+        - execution_order: chronological list of hook executions
+        - error_summary: list of hook errors encountered
+        - overall_quality_score: composite quality metric (0.0-1.0)
+    """
+    # Step 1: Parse the transcript
+    parsed = parse_transcript(raw_text)
+    
+    # Step 2: Extract hook execution patterns
+    if parsed.get("events") and parsed.get("format") != "unknown":
+        patterns = extract_hook_execution_patterns(parsed)
+    else:
+        patterns = {
+            "event_counts_by_type": {},
+            "unique_hooks": [],
+            "success_rate": 0.0,
+            "error_rate": 0.0,
+            "errors": [],
+            "execution_order": [],
+        }
+    
+    # Step 3: Detect skipped hooks
+    skipped = detect_skipped_hooks(parsed, expected_hooks=expected_hooks)
+    
+    # Step 4: Compute overall quality score
+    # Base score from success rate, adjusted by coverage
+    success_rate = patterns.get("success_rate", 0.0)
+    coverage = skipped.get("coverage_pct", 0.0) / 100.0
+    error_rate = patterns.get("error_rate", 0.0)
+    
+    # Quality = success * coverage - error_penalty
+    penalty = error_rate * 0.5  # Errors are half as bad as failures
+    overall_quality = max(0.0, min(1.0, success_rate * coverage - penalty + 0.5))
+    
+    return {
+        "parse_status": parsed.get("error") is None,
+        "total_events": parsed.get("parsed_events", 0) or len(parsed.get("events", [])),
+        "format": parsed.get("format", "unknown"),
+        "unique_hooks": patterns.get("unique_hooks", []),
+        "success_rate": patterns.get("success_rate", 0.0),
+        "error_rate": patterns.get("error_rate", 0.0),
+        "skipped_hooks": skipped.get("skipped", []),
+        "coverage_percentage": skipped.get("coverage_pct", 0.0),
+        "execution_order": patterns.get("execution_order", []),
+        "error_summary": patterns.get("errors", [])[:20],  # Top 20 errors
+        "overall_quality_score": round(overall_quality, 4),
+    }
