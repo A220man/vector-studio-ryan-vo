@@ -192,8 +192,22 @@ def _event_data_to_hook_event(
     error = None
     
     # Check for success field
+    success = None
     if "success" in event_data:
-        success = event_data.get("success")
+        raw_success = event_data.get("success")
+        # Normalize to boolean
+        if isinstance(raw_success, bool):
+            success = raw_success
+        elif isinstance(raw_success, str):
+            success = raw_success.strip().lower() in ("true", "yes", "1", "success", "completed", "ok")
+        elif raw_success is not None:
+            # Treat 1 as True, 0 as False
+            try:
+                success = bool(raw_success)
+            except (ValueError, TypeError):
+                success = None
+        else:
+            success = None
     elif "status" in event_data:
         status = event_data.get("status")
         success = status in ("success", "completed", "ok", True)
